@@ -1,0 +1,69 @@
+@use './_reset';
+
+:root {
+	--background: #e7f1f4;
+	--foreground: #0f1215;
+	--link-color: #11476d;
+}
+
+// @media (prefers-color-scheme: dark) {
+// 	:root {
+// 		--background: #0f1215;
+// 		--foreground: #e7f1f4;
+// 	}
+// }
+
+@keyframes diagonalGradient {
+	0% {
+		background-position: 0% 0%;
+	}
+	50% {
+		background-position: 100% 100%;
+	}
+	100% {
+		background-position: 0% 0%;
+	}
+}
+
+html,
+body {
+	max-width: 100vw;
+	overflow-x: hidden;
+	min-height: 100vh;
+	font-family: var(--font-gugi-sans), Arial, Helvetica, sans-serif;
+}
+
+body {
+	color: #0f1215;
+	background: var(--background);
+	background-size: 400% 400%;
+	animation: diagonalGradient 60s ease infinite;
+	font-family: var(--font-gugi-sans), Arial, Helvetica, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+* {
+	box-sizing: border-box;
+	padding: 0;
+	margin: 0;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	html {
+		color-scheme: dark;
+	}
+}
+
+a {
+	color: var(--link-color);
+	transition: opacity ease-in-out 0.3s;
+	&:hover {
+		opacity: 0.8;
+	}
+}
