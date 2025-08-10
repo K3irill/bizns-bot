@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express'
 import crypto from 'crypto'
-const BOT_TOKEN = process.env.BOT_TOKEN
+const BOT_TOKEN =
+	process.env.BOT_TOKEN || '8259472575:AAHyAapq0hjajoRft-ez7jOjz4fJjHeKA_w'
 
 export function checkTelegramAuth(data: any): boolean {
 	if (!BOT_TOKEN) throw new Error('🤖🛑BOT_TOKEN is missing! ' + BOT_TOKEN)

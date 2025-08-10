@@ -41,6 +41,9 @@ export class AuthService {
 			telegramId: user.telegramId.toString(),
 			username: (user.username as string) || null,
 			token,
+			firstName: user.username as string,
+			lastName: user.lastName as string,
+			photoUrl: user.photoUrl as string,
 		}
 	}
 
@@ -73,6 +76,9 @@ export class AuthService {
 				telegramId: user.telegramId.toString(),
 				username: user.username as string,
 				token: newToken,
+				firstName: user.username as string,
+				lastName: user.lastName as string,
+				photoUrl: user.photoUrl as string,
 			}
 		} catch (error) {
 			throw new Error('Invalid token')

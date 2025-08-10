@@ -13,4 +13,7 @@ export interface AuthResponseDto {
 	telegramId: bigint | string
 	username: string | null
 	token: string
+	firstName: string
+	lastName: string
+	photoUrl: string
 }
