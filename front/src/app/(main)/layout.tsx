@@ -24,10 +24,10 @@ export default async function RootLayout({
 				className={` ${bungeeOutline.variable}  ${bungeeShade.variable}  ${gugi.variable}`}
 			>
 				<Providers user={currentUser?.data}>
-					<Header type={EnHeaderType.Main} />
-					<main>
-						<StyledComponentsRegistry>{children}</StyledComponentsRegistry>
-					</main>
+					<StyledComponentsRegistry>
+						<Header type={EnHeaderType.Main} />
+						<main>{children}</main>
+					</StyledComponentsRegistry>
 				</Providers>
 			</body>
 		</html>

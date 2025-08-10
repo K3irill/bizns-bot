@@ -1,42 +1,19 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 import { axiosBaseQuery } from '../axiosBaseQuery'
+import { IUserRequest, IUserResponse } from '@/types/user/IUser'
 
 export const authApi = createApi({
 	reducerPath: 'authApi',
 	baseQuery: axiosBaseQuery(),
 	endpoints: builder => ({
-		// loginUserByEmail: builder.mutation<IUserLoginResponse, IUserLogin>({
-		// 	query: ({ email, password }) => ({
-		// 		url: `/auth/login`,
-		// 		method: 'POST',
-		// 		body: {
-		// 			email,
-		// 			password,
-		// 		},
-		// 		params: {},
-		// 	}),
-		// }),
-		// registerUserByEmail: builder.mutation<IUserRegisterResponse, IUserLogin>({
-		// 	query: ({ name, email, password, username }) => ({
-		// 		url: `/auth/register`,
-		// 		method: 'POST',
-		// 		body: {
-		// 			name,
-		// 			email,
-		// 			password,
-		// 			username,
-		// 		},
-		// 		params: {},
-		// 	}),
-		// }),
-		// logout: builder.mutation<void, void>({
-		// 	query: () => ({
-		// 		url: '/auth/logout',
-		// 		method: 'POST',
-		// 		params: {},
-		// 	}),
-		// }),
+		telegramAuth: builder.mutation<IUserResponse, { user: IUserRequest }>({
+			query: ({ user }) => ({
+				url: `/auth/telegram`,
+				method: 'POST',
+				body: { ...user },
+			}),
+		}),
 	}),
 })
 
-export const {} = authApi
+export const { useTelegramAuthMutation } = authApi

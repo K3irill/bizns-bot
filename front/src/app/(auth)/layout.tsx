@@ -22,8 +22,11 @@ export default function RootLayout({
 				className={` ${bungeeOutline.variable}  ${bungeeShade.variable}  ${gugi.variable}`}
 			>
 				<Providers>
-					<Header type={EnHeaderType.Auth} />
-					<StyledComponentsRegistry>{children}</StyledComponentsRegistry>
+					<StyledComponentsRegistry>
+						<Header type={EnHeaderType.Auth} />
+
+						{children}
+					</StyledComponentsRegistry>
 				</Providers>
 			</body>
 		</html>

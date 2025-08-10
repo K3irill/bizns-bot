@@ -1,37 +1,31 @@
-export interface IUserImage {
-	alt: string
-	src: string
-	width: number
-	height: number
-}
 export interface IUser {
-	name: string | null
-	email: string | null
+	telegramId: string
+	username: string | null
+	firstName: string
+	lastName: string
+	photoUrl: string
 }
 
-export type IUserLogin = Pick<IUser, email | phone> & { password: string }
-
-export type IUserRegister = Pick<IUser, 'name' | 'email' | 'username'> & {
-	password: string
+export interface IUserRequest {
+	id: number | string
+	auth_date: number
+	first_name: string
+	last_name?: string | null
+	username?: string | null
+	hash: string
+	photo_url?: string | null
 }
 
-export type IUserRegisterResponse = {
-	success: string
+export interface IUserResponse {
+	success: boolean
 	data: {
-		id: number
-		email: string
-		name: string
-		username: string
-	}
-}
-
-export type IUserLoginResponse = {
-	success: string
-	data: {
-		id: number
-		email: string
-		name: string
+		telegramId: string
+		username: string | null
 		token: string
-		username: string
+		firstName: string
+		lastName: string
+		photoUrl: string
 	}
+	message?: string
+	error?: string
 }

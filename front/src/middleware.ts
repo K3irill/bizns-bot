@@ -1,24 +1,24 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-// const publicPaths = ['/login', '/register', '/forgot-password']
+const publicPaths = ['/auth', '/info']
 
 export function middleware(request: NextRequest) {
 	const token = request.cookies.get('token')?.value
-	// 	const { pathname } = request.nextUrl
+	const { pathname } = request.nextUrl
 
-	// 	if (publicPaths.includes(pathname)) {
-	// 		if (token) {
-	// 			return NextResponse.redirect(new URL('/', request.url))
-	// 		}
-	// 		return NextResponse.next()
-	// 	}
+	if (publicPaths.includes(pathname)) {
+		if (token) {
+			return NextResponse.redirect(new URL('/', request.url))
+		}
+		return NextResponse.next()
+	}
 
-	// 	if (!token) {
-	// 		const url = new URL('/login', request.url)
-	// 		url.searchParams.set('from', pathname)
-	// 		return NextResponse.redirect(url)
-	// 	}
+	if (!token) {
+		const url = new URL('/login', request.url)
+		url.searchParams.set('from', pathname)
+		return NextResponse.redirect(url)
+	}
 
 	return NextResponse.next()
 }
@@ -32,6 +32,6 @@ export const config = {
 		 * - _next/image (image optimization files)
 		 * - favicon.ico (favicon file)
 		 */
-		'/((?!api|_next/static|_next/image|favicon.ico).*)',
+		'/((?!api|_next/static|_next/image|favicon.ico|public/image).*)',
 	],
 }
