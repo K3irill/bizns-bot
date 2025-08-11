@@ -11,12 +11,8 @@ import {
 	HNavLinks,
 } from '../../styled'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 
 const HeaderAuthType = () => {
-	const pathname = usePathname()
-	console.log(pathname)
-	const isAuthPAth = pathname === '/auth'
 	return (
 		<HeaderAuthTypeStyled>
 			<HAuthTypeLogo>
@@ -32,16 +28,7 @@ const HeaderAuthType = () => {
 				</HAuthTypeNav>
 				<HAuthTypeActivity>
 					<LinkToAuth>
-						{' '}
-						{isAuthPAth ? (
-							<button onClick={() => window.history.back()}>
-								Вернутся назад
-							</button>
-						) : (
-							<Link href={'/auth'}>
-								Войти через <span>Telegram</span>
-							</Link>
-						)}
+						<Link href={'/'}>Телеграм Бот</Link>
 					</LinkToAuth>
 				</HAuthTypeActivity>
 			</HAuthTypeContent>

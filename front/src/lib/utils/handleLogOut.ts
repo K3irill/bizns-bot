@@ -12,7 +12,7 @@ export const useHandleLogOut = () => {
 		try {
 			Cookies.remove('token')
 			dispatch(logout())
-			router.push('/login')
+			router.push('/auth')
 		} catch (error) {
 			console.error('Logout failed:', error)
 		}

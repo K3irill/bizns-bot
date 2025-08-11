@@ -1,5 +1,9 @@
+'use client'
+
 import AuthModule from '@/modules/AuthModule/AuthModule'
 
-export default function Auth() {
+const AuthPage = () => {
 	return <AuthModule />
 }
+
+export default AuthPage

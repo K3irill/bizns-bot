@@ -30,7 +30,7 @@ const useTelegramAuth = () => {
 
 				dispatch(setUser(userData))
 
-				router.push('/patterns')
+				router.push('/')
 			} else {
 				alert(result.message || result.error || 'Ошибка авторизации')
 			}

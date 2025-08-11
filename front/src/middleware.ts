@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-const publicPaths = ['/auth', '/info']
+const publicPaths = ['/auth']
 
 export function middleware(request: NextRequest) {
 	const token = request.cookies.get('token')?.value
@@ -9,13 +9,13 @@ export function middleware(request: NextRequest) {
 
 	if (publicPaths.includes(pathname)) {
 		if (token) {
-			return NextResponse.redirect(new URL('/', request.url))
+			return NextResponse.redirect(new URL('/dashboard', request.url))
 		}
 		return NextResponse.next()
 	}
 
 	if (!token) {
-		const url = new URL('/login', request.url)
+		const url = new URL('/auth', request.url)
 		url.searchParams.set('from', pathname)
 		return NextResponse.redirect(url)
 	}
