@@ -80,7 +80,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed = false, onToggle }) => {
 				{!isCollapsed && (
 					<SidebarLogo>
 						<span className='logo-icon'>🚀</span>
-						<span className='logo-text'>BiznezBot</span>
+						<span className='logo-text'>BotSnap</span>
 					</SidebarLogo>
 				)}
 				<CollapseButton onClick={onToggle}>

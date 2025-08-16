@@ -5,7 +5,7 @@ interface StatusBadgeProps {
 }
 
 interface ActionButtonProps {
-	$variant: 'primary' | 'secondary'
+	$variant: 'primary' | 'secondary' | 'danger'
 }
 
 export const BotsContainer = styled.div`
@@ -34,16 +34,18 @@ export const BotsSubtitle = styled.p`
 	font-family: var(--font-inter), sans-serif;
 `
 
-export const CreateBotButton = styled.a`
+export const CreateBotButton = styled.button`
 	background: #4299e1;
 	color: white;
 	padding: 12px 24px;
 	border-radius: 8px;
+	border: none;
 	text-decoration: none;
 	font-weight: 600;
 	font-size: 14px;
 	transition: all 0.2s ease;
 	font-family: var(--font-inter), sans-serif;
+	cursor: pointer;
 
 	&:hover {
 		background: #3182ce;
@@ -85,7 +87,7 @@ export const BotsTable = styled.div`
 
 export const TableHeader = styled.div`
 	display: grid;
-	grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1.5fr 1.5fr;
+	grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1.5fr 1.5fr;
 	gap: 20px;
 	padding: 16px 20px;
 	background: #f7fafc;
@@ -98,12 +100,12 @@ export const TableHeader = styled.div`
 
 export const TableRow = styled.div`
 	display: grid;
-	grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1.5fr 1.5fr;
+	grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1.5fr 1.5fr;
 	gap: 20px;
 	padding: 16px 20px;
 	border-bottom: 1px solid #f7fafc;
-	align-items: center;
 	transition: background-color 0.2s ease;
+	font-family: var(--font-inter), sans-serif;
 
 	&:hover {
 		background: #f7fafc;
@@ -115,13 +117,20 @@ export const TableRow = styled.div`
 `
 
 export const TableCell = styled.div`
+	display: flex;
+	align-items: center;
 	font-size: 14px;
 	color: #2d3748;
-	font-family: var(--font-inter), sans-serif;
 
 	.bot-name {
 		font-weight: 600;
+		color: #2d3748;
 		margin-bottom: 4px;
+	}
+
+	.bot-username {
+		font-size: 12px;
+		color: #718096;
 	}
 
 	.actions {
@@ -131,48 +140,87 @@ export const TableCell = styled.div`
 	}
 `
 
-export const StatusBadge = styled.div<StatusBadgeProps>`
-	display: inline-flex;
-	align-items: center;
-	padding: 4px 12px;
+export const StatusBadge = styled.span<StatusBadgeProps>`
+	padding: 8px 12px;
 	border-radius: 20px;
 	font-size: 12px;
-	font-weight: 500;
-	background: ${props => (props.$status === 'green' ? '#f0fff4' : '#fed7d7')};
-	color: ${props => (props.$status === 'green' ? '#22543d' : '#c53030')};
-	font-family: var(--font-inter), sans-serif;
+	display: flex;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+
+	${({ $status }) => {
+		switch ($status) {
+			case 'green':
+				return `
+					background: #c6f6d5;
+					color: #22543d;
+				`
+			case 'yellow':
+				return `
+					background: #fef5e7;
+					color: #744210;
+				`
+			case 'red':
+				return `
+					background: #fed7d7;
+					color: #742a2a;
+				`
+			default:
+				return `
+					background: #e2e8f0;
+					color: #4a5568;
+				`
+		}
+	}}
 `
 
-export const ActionButton = styled.a<ActionButtonProps>`
+export const ActionButton = styled.button<ActionButtonProps>`
 	padding: 6px 12px;
 	border-radius: 6px;
+	border: none;
 	font-size: 12px;
-	font-weight: 500;
-	text-decoration: none;
+	font-weight: 600;
+	cursor: pointer;
 	transition: all 0.2s ease;
 	font-family: var(--font-inter), sans-serif;
 
-	${props =>
-		props.$variant === 'primary' &&
-		`
-		background: #4299e1;
-		color: white;
-
-		&:hover {
-			background: #3182ce;
+	${({ $variant }) => {
+		switch ($variant) {
+			case 'primary':
+				return `
+					background: #4299e1;
+					color: white;
+					&:hover {
+						background: #3182ce;
+					}
+				`
+			case 'secondary':
+				return `
+					background: #48bb78;
+					color: white;
+					&:hover {
+						background: #38a169;
+					}
+				`
+			case 'danger':
+				return `
+					background: #f56565;
+					color: white;
+					&:hover {
+						background: #e53e3e;
+					}
+				`
+			default:
+				return `
+					background: #e2e8f0;
+					color: #4a5568;
+					&:hover {
+						background: #cbd5e0;
+					}
+				`
 		}
-	`}
-
-	${props =>
-		props.$variant === 'secondary' &&
-		`
-		background: #e2e8f0;
-		color: #4a5568;
-
-		&:hover {
-			background: #cbd5e0;
-		}
-	`}
+	}}
 `
 
 export const EmptyState = styled.div`
@@ -202,4 +250,26 @@ export const EmptyDescription = styled.p`
 	color: #718096;
 	margin-bottom: 30px;
 	font-family: var(--font-inter), sans-serif;
+`
+
+export const LoadingSpinner = styled.div`
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 200px;
+	font-size: 1.1rem;
+	color: #718096;
+	font-family: var(--font-inter), sans-serif;
+`
+
+export const ErrorMessage = styled.div`
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 200px;
+	font-size: 1.1rem;
+	color: #e53e3e;
+	font-family: var(--font-inter), sans-serif;
+	text-align: center;
+	padding: 0 20px;
 `

@@ -16,13 +16,13 @@ export class AuthService {
 		}
 
 		let user = await this.prisma.user.findFirst({
-			where: { telegramId: dto.id },
+			where: { telegramId: String(dto.id) },
 		})
 
 		if (!user) {
 			user = await this.prisma.user.create({
 				data: {
-					telegramId: dto.id,
+					telegramId: String(dto.id),
 					firstName: dto.first_name || null,
 					lastName: dto.last_name || null,
 					username: dto.username || null,
@@ -59,7 +59,7 @@ export class AuthService {
 			}
 
 			const user = await this.prisma.user.findUnique({
-				where: { id: decoded.id },
+				where: { id: String(decoded.id) },
 			})
 
 			if (!user) {

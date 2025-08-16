@@ -7,7 +7,7 @@ import { bungeeOutline, bungeeShade, gugi, inter } from '@/assets/fonts/fonts'
 import StyledComponentsRegistry from '@/components/StyledComponentsRegistry/StyledComponentsRegistry.tsx'
 
 export const metadata = {
-	title: 'BiznezBot',
+	title: 'BotSnap',
 	description: '',
 }
 

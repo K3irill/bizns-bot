@@ -14,13 +14,185 @@ datasource db {
 }
 
 model User {
-  id         Int     @id @default(autoincrement())
-  telegramId BigInt  @unique
-  firstName  String?
-  lastName   String?
-  username   String? @unique
-  photoUrl   String?
+  id                 String    @id @default(cuid())
+  telegramId         String    @unique
+  username           String?
+  firstName          String?
+  lastName           String?
+  photoUrl           String?
+  email              String?
+  phone              String?
+  isPremium          Boolean   @default(false)
+  subscriptionEndsAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
+  bots      Bot[]
+  templates Template[]
+  orders    Order[]
+}
+
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  icon        String?
+  description String?
+  isActive    Boolean    @default(true)
+  templates   Template[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@map("categories")
+}
+
+model Template {
+  id           String   @id @default(cuid())
+  name         String
+  description  String
+  categoryId   String
+  categoryText String
+  icon         String
+  category     Category @relation(fields: [categoryId], references: [id])
+  price        Float
+  isActive     Boolean  @default(true)
+  features     Json // Дополнительные возможности шаблона
+  config       Json // Базовая конфигурация шаблона
+  createdAt    DateTime @default(now())
+
+  bots   Bot[]
+  User   User?   @relation(fields: [userId], references: [id])
+  userId String?
+}
+
+model Bot {
+  id             String    @id @default(cuid())
+  name           String
+  token          String    @unique
+  username       String? // @username бота (без @)
+  isActive       Boolean   @default(false)
+  isRunning      Boolean   @default(false)
+  templateId     String
+  userTelegramId String // telegramId пользователя (числовой)
+  userId         String? // Внутренний ID пользователя (опционально)
+  config         Json // Конфигурация в формате JSON
+  webhookUrl     String? // URL для webhook (https://example.com/webhook)
+  lastActivity   DateTime? // Последняя активность бота
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // Связи
+  user     User         @relation(fields: [userTelegramId], references: [telegramId])
+  template Template     @relation(fields: [templateId], references: [id])
+  messages Message[]
+  products Product[]
+  orders   Order[]
+  buttons  Button[]
+  stats    BotStats[]
+  webhooks BotWebhook[]
+
+  // Индексы
+  @@index([userTelegramId])
+  @@index([templateId])
+  @@index([isActive])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  botId     String
+  type      String // greeting, menu, error, help, about
+  content   String
+  language  String   @default("ru")
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  bot Bot @relation(fields: [botId], references: [id])
+}
+
+model Button {
+  id        String   @id @default(cuid())
+  botId     String
+  text      String
+  action    String // callback_data или URL
+  type      String // inline, keyboard, url
+  order     Int // Порядок кнопки
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bot Bot @relation(fields: [botId], references: [id])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  botId       String
+  name        String
+  description String?
+  price       Float
+  imageUrl    String?
+  category    String?
+  stock       Int? // Количество на складе
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bot        Bot         @relation(fields: [botId], references: [id])
+  orderItems OrderItem[]
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  botId     String
+  userId    String // Telegram user ID
+  username  String? // Telegram username
+  status    String // pending, confirmed, completed, cancelled
+  total     Float
+  currency  String   @default("RUB")
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bot   Bot         @relation(fields: [botId], references: [id])
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model BotStats {
+  id               String   @id @default(cuid())
+  botId            String
+  date             DateTime
+  messagesReceived Int      @default(0)
+  messagesSent     Int      @default(0)
+  ordersReceived   Int      @default(0)
+  revenue          Float    @default(0)
+  usersCount       Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  bot Bot @relation(fields: [botId], references: [id])
+
+  @@unique([botId, date])
+}
+
+model BotWebhook {
+  id        String   @id @default(cuid())
+  botId     String
+  url       String
+  isActive  Boolean  @default(true)
+  lastError String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bot Bot @relation(fields: [botId], references: [id])
 }

@@ -19,7 +19,7 @@ const HeaderAuthType = () => {
 				<span>
 					<img src='' alt='' />
 				</span>
-				BiznezBot
+				BotSnap
 			</HAuthTypeLogo>
 			<HAuthTypeContent>
 				<HAuthTypeNav>

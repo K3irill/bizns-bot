@@ -19,7 +19,7 @@ interface ApiError {
 }
 
 export const axiosInstanceServer: AxiosInstance = axios.create({
-	baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333/api',
+	baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4444/api',
 	withCredentials: true,
 })
 

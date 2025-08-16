@@ -37,19 +37,19 @@ const DashboardPage: React.FC = () => {
 			icon: '🚀',
 			title: 'Создать бота',
 			description: 'Выберите шаблон и создайте нового бота',
-			href: '/dashboard/templates',
+			href: '/templates',
 		},
 		{
 			icon: '⚙️',
 			title: 'Настроить бота',
 			description: 'Редактируйте существующих ботов',
-			href: '/dashboard/bots',
+			href: '/bots',
 		},
 		{
 			icon: '📊',
 			title: 'Статистика',
 			description: 'Просмотрите аналитику и отчеты',
-			href: '/dashboard/analytics',
+			href: '/analytics',
 		},
 	]
 

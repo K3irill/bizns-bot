@@ -91,10 +91,21 @@ export const TemplateCard = styled.div`
 	}
 `
 
-export const TemplateImage = styled.div`
+export const TemplateImage = styled.div<{ category?: string }>`
 	position: relative;
 	height: 200px;
 	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+	${p =>
+		p.category === 'shop'
+			? `background: linear-gradient(135deg, #66eac5 0%, #9c3baf 100%);`
+			: p.category === 'booking'
+			? `background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);`
+			: p.category === 'support'
+			? `background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);`
+			: p.category === 'survey'
+			? `background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);`
+			: `background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);`}
 
 	.placeholder {
 		width: 100%;
@@ -176,7 +187,11 @@ export const ActionButton = styled.a<ActionButtonProps>`
 	transition: all 0.2s ease;
 	font-family: var(--font-inter), sans-serif;
 	flex: 1;
+	cursor: pointer;
 	text-align: center;
+	a {
+		display: inline-block;
+	}
 
 	${props =>
 		props.$variant === 'primary' &&
@@ -192,11 +207,11 @@ export const ActionButton = styled.a<ActionButtonProps>`
 	${props =>
 		props.$variant === 'secondary' &&
 		`
-		background: #e2e8f0;
-		color: #4a5568;
+		background: #48bb78;
+		color: #ffffff;
 
 		&:hover {
-			background: #cbd5e0;
+			background: #38a169;
 		}
 	`}
 `

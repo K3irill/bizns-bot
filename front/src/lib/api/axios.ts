@@ -2,7 +2,7 @@ import axios from 'axios'
 
 import Cookies from 'js-cookie'
 
-const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333/api'
+const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4444/api'
 
 let refreshAttempts = 0
 const MAX_REFRESH_ATTEMPTS = 3

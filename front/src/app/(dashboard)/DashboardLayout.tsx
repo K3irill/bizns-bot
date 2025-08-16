@@ -12,3 +12,34 @@ const DashboardLayoutComponent: React.FC<DashboardLayoutProps> = ({
 }
 
 export default DashboardLayoutComponent
+
+/*
+'use client'
+import { ReactNode } from 'react'
+
+import { Notification } from '@/components/ui/Notification/Notification'
+import { CreateBotModal } from '@/components/modals/CreateBotModal/CreateBotModal'
+import { DashboardLayoutWrapper } from './styled'
+import Sidebar from '@/components/Sidebar/Sidebar'
+import Header from '@/components/Header/Header'
+
+interface DashboardLayoutProps {
+	children: ReactNode
+}
+
+export default function DashboardLayoutComponent({
+	children,
+}: DashboardLayoutProps) {
+	return (
+		<DashboardLayoutWrapper>
+			<Header />
+			<Sidebar />
+			<main>{children}</main>
+			<Notification />
+			<CreateBotModal />
+		</DashboardLayoutWrapper>
+	)
+}
+
+
+*/

@@ -1,5 +1,6 @@
 'use client'
-
+import { Notification } from '@/components/ui/Notification/Notification'
+import { CreateBotModal } from '@/components/modals/CreateBotModal/CreateBotModal'
 import React, { useState } from 'react'
 import Sidebar from '@/components/Sidebar/Sidebar'
 import { MainContent } from './styled'
@@ -23,6 +24,8 @@ const DashboardClientWrapper: React.FC<DashboardClientWrapperProps> = ({
 			<MainContent $sidebarCollapsed={isSidebarCollapsed}>
 				{children}
 			</MainContent>
+			<Notification />
+			<CreateBotModal />
 		</>
 	)
 }

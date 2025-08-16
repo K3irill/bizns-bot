@@ -6,7 +6,7 @@ import StyledComponentsRegistry from '@/components/StyledComponentsRegistry/Styl
 import DashboardLayoutComponent from './DashboardLayout'
 
 export const metadata = {
-	title: 'BiznezBot - Dashboard',
+	title: 'BotSnap - Dashboard',
 	description: 'Управление ботами',
 }
 

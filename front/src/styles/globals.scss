@@ -35,8 +35,9 @@ body {
 
 body {
 	color: #0f1215;
-	background: var(--background);
-	background-size: 400% 400%;
+	background-color: var(--background);
+	background-image: url('/tg-background-2.jpg');
+	background-size: 120% 110%;
 	animation: diagonalGradient 60s ease infinite;
 	font-family: var(--font-gugi-sans), Arial, Helvetica, sans-serif;
 	-webkit-font-smoothing: antialiased;

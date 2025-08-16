@@ -107,6 +107,7 @@ export const NavText = styled.span`
 export const SidebarFooter = styled.div`
 	padding: 20px 10px;
 	border-top: 1px solid #e2e8f0;
+	background: #494949e2;
 `
 
 export const UserInfo = styled.div<{ isCollapsed?: boolean }>`
@@ -129,12 +130,20 @@ export const UserAvatar = styled.div`
 	align-items: center;
 	justify-content: center;
 	font-size: 18px;
+	overflow: hidden;
+	position: relative;
+	img {
+		position: absolute;
+		object-fit: cover;
+		width: 100%;
+		height: auto;
+	}
 `
 
 export const UserName = styled.div`
 	font-size: 14px;
 	font-weight: 600;
-	color: #2d3748;
+	color: #f1f1f1;
 	font-family: var(--font-inter), sans-serif;
 
 	small {

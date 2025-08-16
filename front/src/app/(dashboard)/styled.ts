@@ -9,6 +9,7 @@ export const DashboardLayout = styled.div`
 	background: #f7fafc;
 	display: flex;
 `
+export const DashboardLayoutWrapper = styled.div``
 
 export const MainContent = styled.main<MainContentProps>`
 	margin-left: ${props => (props.$sidebarCollapsed ? '70px' : '280px')};
