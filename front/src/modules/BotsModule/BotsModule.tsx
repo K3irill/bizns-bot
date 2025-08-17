@@ -32,12 +32,13 @@ import {
 } from './bots.styled'
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
+import { useRouter } from 'next/navigation'
 
 const BotsModule: React.FC = ({ templateId }) => {
 	const dispatch = useAppDispatch()
 	const { user } = useSelector((state: RootState) => state.user)
 	const { showError, showSuccess } = useNotification()
-
+	const router = useRouter()
 	// Получаем данные из Redux
 	const searchQuery = useAppSelector(state => state.app.searchQuery)
 	const selectedBotId = useAppSelector(state => state.app.selectedBotId)
@@ -77,18 +78,33 @@ const BotsModule: React.FC = ({ templateId }) => {
 	}
 
 	const handleEditBot = (botId: string) => {
-		dispatch(setSelectedBotId(botId))
-		dispatch(openModal({ modalName: 'editBot' }))
+		router.push(`bots/${botId}`)
+		// dispatch(setSelectedBotId(botId))
+		// dispatch(openModal({ modalName: 'editBot' }))
 	}
 
-	const handleConnectBot = (botId: string) => {
-		dispatch(setSelectedBotId(botId))
-		dispatch(openModal({ modalName: 'connectBot' }))
+	const handleConnectBot = (botName: string, botId: string) => {
+		dispatch(
+			openModal({
+				modalName: 'connectBot',
+				params: {
+					botId,
+					botName,
+				},
+			})
+		)
 	}
 
-	const handleDeleteBot = (botId: string) => {
-		dispatch(setSelectedBotId(botId))
-		dispatch(openModal({ modalName: 'deleteBot' }))
+	const handleDeleteBot = (botName: string, botId: string) => {
+		dispatch(
+			openModal({
+				modalName: 'deleteBot',
+				params: {
+					botId,
+					botName,
+				},
+			})
+		)
 	}
 
 	const getStatusColor = (isActive: boolean, isRunning: boolean) => {
@@ -203,14 +219,14 @@ const BotsModule: React.FC = ({ templateId }) => {
 									{!bot.isActive && (
 										<ActionButton
 											$variant='secondary'
-											onClick={() => handleConnectBot(bot.id)}
+											onClick={() => handleConnectBot(bot.name, bot.id)}
 										>
 											Подключить
 										</ActionButton>
 									)}
 									<ActionButton
 										$variant='danger'
-										onClick={() => handleDeleteBot(bot.id)}
+										onClick={() => handleDeleteBot(bot.name, bot.id)}
 									>
 										Удалить
 									</ActionButton>

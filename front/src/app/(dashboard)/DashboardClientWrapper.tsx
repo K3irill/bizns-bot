@@ -1,9 +1,10 @@
 'use client'
 import { Notification } from '@/components/ui/Notification/Notification'
-import { CreateBotModal } from '@/components/modals/CreateBotModal/CreateBotModal'
+
 import React, { useState } from 'react'
 import Sidebar from '@/components/Sidebar/Sidebar'
 import { MainContent } from './styled'
+import ModalsLayout from '@/components/modals/Modal/ModalsLayout'
 
 interface DashboardClientWrapperProps {
 	children: React.ReactNode
@@ -25,7 +26,7 @@ const DashboardClientWrapper: React.FC<DashboardClientWrapperProps> = ({
 				{children}
 			</MainContent>
 			<Notification />
-			<CreateBotModal />
+			<ModalsLayout />
 		</>
 	)
 }

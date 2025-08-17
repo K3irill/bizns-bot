@@ -19,13 +19,20 @@ export interface IBot {
 		orders: number
 	}
 }
-
+export interface IDeleteBotRequest {
+	id: string
+	userId: string
+}
+export interface IConnectBotRequest {
+	id: string
+	userId: string
+	token: string
+}
 export interface ICreateBotRequest {
 	name: string
 	templateId: string
 	config?: any
 	userId: string
-	token: string
 }
 
 export interface IUpdateBotRequest {

@@ -68,7 +68,7 @@ model Template {
 model Bot {
   id             String    @id @default(cuid())
   name           String
-  token          String    @unique
+  token          String?   @unique
   username       String? // @username бота (без @)
   isActive       Boolean   @default(false)
   isRunning      Boolean   @default(false)

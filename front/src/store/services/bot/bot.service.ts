@@ -9,6 +9,7 @@ import {
 	IConnectBotRequest,
 	IBotStats,
 	IBotConfig,
+	IDeleteBotRequest,
 } from '@/types/bot/IBot'
 
 export const botApi = createApi({
@@ -63,10 +64,10 @@ export const botApi = createApi({
 			IBot,
 			{ id: string; data: IConnectBotRequest }
 		>({
-			query: ({ id, data }) => ({
+			query: ({ id, ...data }) => ({
 				url: `/bot/${id}/connect`,
 				method: 'POST',
-				body: data,
+				body: { ...data },
 			}),
 			transformResponse: (response: IBotResponse) => response.data,
 			invalidatesTags: (result, error, { id }) => [{ type: 'Bot', id }, 'Bot'],
@@ -84,8 +85,8 @@ export const botApi = createApi({
 		}),
 
 		// Удалить бота
-		deleteBot: builder.mutation<void, string>({
-			query: id => ({
+		deleteBot: builder.mutation<IBot, { id: string; data: IDeleteBotRequest }>({
+			query: ({ id, data }) => ({
 				url: `/bot/${id}`,
 				method: 'DELETE',
 			}),

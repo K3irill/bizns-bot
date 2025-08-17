@@ -13,7 +13,7 @@ export const SidebarContainer = styled.div<SidebarContainerProps>`
 	width: ${props => (props.$isCollapsed ? '70px' : '280px')};
 	height: 100vh;
 	background: #ffffff;
-	border-right: 1px solid #e2e8f0;
+	border-right: 2px solid #298fbb;
 	position: fixed;
 	left: 0;
 	top: 0;
@@ -107,7 +107,6 @@ export const NavText = styled.span`
 export const SidebarFooter = styled.div`
 	padding: 20px 10px;
 	border-top: 1px solid #e2e8f0;
-	background: #494949e2;
 `
 
 export const UserInfo = styled.div<{ isCollapsed?: boolean }>`
@@ -143,7 +142,7 @@ export const UserAvatar = styled.div`
 export const UserName = styled.div`
 	font-size: 14px;
 	font-weight: 600;
-	color: #f1f1f1;
+	color: #3b3b3b;
 	font-family: var(--font-inter), sans-serif;
 
 	small {

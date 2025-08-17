@@ -38,7 +38,6 @@ export class BotService {
 		return await this.prisma.bot.create({
 			data: {
 				name: botData.name,
-				token: botData.token,
 				templateId: botData.templateId,
 				userId: user.id,
 				userTelegramId: botData.userId,
@@ -108,16 +107,18 @@ export class BotService {
 	async connectBot(id: string, connectData: ConnectBotDto) {
 		const bot = await this.getBotById(id)
 
-		// Проверяем валидность токена через Telegram API
+		// First validate the raw token
 		const isValidToken = await this.telegramAPI.validateToken(connectData.token)
 		if (!isValidToken) {
 			throw new Error('Неверный токен бота')
 		}
 
-		// Шифруем токен перед сохранением
-		const encryptedToken = EncryptionService.encrypt(connectData.token)
+		// Encrypt the token only if it's not already encrypted
+		const encryptedToken = EncryptionService.isEncrypted(connectData.token)
+			? connectData.token
+			: EncryptionService.encrypt(connectData.token)
 
-		// Обновляем токен и активируем бота
+		// Update bot with encrypted token
 		const updatedBot = await this.prisma.bot.update({
 			where: { id },
 			data: {
@@ -126,10 +127,10 @@ export class BotService {
 			},
 		})
 
-		// Устанавливаем webhook для бота
+		// Set webhook using the raw token (Telegram API needs raw token)
 		if (connectData.webhookUrl) {
 			await this.telegramAPI.setWebhook(
-				connectData.token,
+				connectData.token, // Use raw token here
 				connectData.webhookUrl
 			)
 		}

@@ -29,7 +29,7 @@ const DashboardPage: React.FC = () => {
 		{ icon: '🤖', value: '3', label: 'Активных ботов' },
 		{ icon: '👥', value: '1,247', label: 'Пользователей' },
 		{ icon: '💬', value: '5,892', label: 'Сообщений' },
-		{ icon: '💰', value: '₽12,450', label: 'Доход' },
+		{ icon: '💰', value: '202,450₽', label: 'Доход' },
 	]
 
 	const quickActions = [

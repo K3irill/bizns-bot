@@ -11,19 +11,14 @@ import { RootState } from '@/store/store'
 import {
 	Button,
 	ButtonGroup,
-	CloseButton,
 	Form,
 	FormGroup,
-	Hint,
 	Input,
 	Label,
 	LoadingSpinner,
-	ModalContent,
-	ModalHeader,
-	ModalOverlay,
-	ModalTitle,
 	Select,
 } from './styled'
+import { Modal } from '../Modal/Modal'
 
 export const CreateBotModal: React.FC = () => {
 	const selectRef = useRef<HTMLSelectElement | null>(null)
@@ -39,14 +34,20 @@ export const CreateBotModal: React.FC = () => {
 		templateId: createBotParams?.templateId || '',
 		config: {},
 		userId: String(user?.telegramId),
-		token: '',
 	})
+
+	useEffect(() => {
+		setFormData(prev => ({
+			...prev,
+			userId: String(user?.telegramId),
+		}))
+	}, [user?.telegramId])
 
 	useEffect(() => {
 		if (createBotParams?.templateId) {
 			setFormData(prev => ({
 				...prev,
-				templateId: createBotParams.templateId,
+				templateId: String(createBotParams.templateId),
 			}))
 		}
 	}, [createBotParams?.templateId])
@@ -70,7 +71,6 @@ export const CreateBotModal: React.FC = () => {
 			templateId: '',
 			config: {},
 			userId: '',
-			token: '',
 		})
 	}
 
@@ -101,84 +101,66 @@ export const CreateBotModal: React.FC = () => {
 	if (!isOpen) return null
 
 	return (
-		<ModalOverlay onClick={handleClose}>
-			<ModalContent onClick={e => e.stopPropagation()}>
-				<ModalHeader>
-					<ModalTitle>Создать нового бота</ModalTitle>
-					<CloseButton onClick={handleClose}>×</CloseButton>
-				</ModalHeader>
+		<Modal
+			title=' Создать нового бота'
+			modalType='createBot'
+			handleClose={handleClose}
+		>
+			<Form onSubmit={handleSubmit}>
+				<FormGroup>
+					<Label htmlFor='name'>Название бота *</Label>
+					<Input
+						id='name'
+						type='text'
+						value={formData.name}
+						onChange={e => handleInputChange('name', e.target.value)}
+						placeholder='Введите название бота'
+						required
+					/>
+				</FormGroup>
 
-				<Form onSubmit={handleSubmit}>
-					<FormGroup>
-						<Label htmlFor='name'>Название бота *</Label>
-						<Input
-							id='name'
-							type='text'
-							value={formData.name}
-							onChange={e => handleInputChange('name', e.target.value)}
-							placeholder='Введите название бота'
+				<FormGroup>
+					<Label htmlFor='template'>Шаблон *</Label>
+					{templatesLoading ? (
+						<LoadingSpinner>Загрузка шаблонов...</LoadingSpinner>
+					) : (
+						<Select
+							ref={selectRef}
+							id='template'
+							value={formData.templateId}
+							onChange={e => handleInputChange('templateId', e.target.value)}
 							required
-						/>
-					</FormGroup>
-
-					<FormGroup>
-						<Label htmlFor='name'>Токен Бота</Label>
-						<Hint as={'a'} href={'#'}>
-							Инструкция как получит bot_token
-						</Hint>
-						<Input
-							id='token'
-							type='text'
-							value={formData.token}
-							onChange={e => handleInputChange('token', e.target.value)}
-							placeholder='Введите токен вашего бота'
-							required
-						/>
-					</FormGroup>
-
-					<FormGroup>
-						<Label htmlFor='template'>Шаблон *</Label>
-						{templatesLoading ? (
-							<LoadingSpinner>Загрузка шаблонов...</LoadingSpinner>
-						) : (
-							<Select
-								ref={selectRef}
-								id='template'
-								value={formData.templateId}
-								onChange={e => handleInputChange('templateId', e.target.value)}
-								required
-								style={{ color: 'black' }}
-							>
-								<option style={{ color: 'black' }} value=''>
-									Выберите шаблон
-								</option>
-								{templates.map(template => (
-									<option
-										style={{ color: 'black' }}
-										key={template.id}
-										value={template.id}
-									>
-										{template.name} - {template.description}
-									</option>
-								))}
-							</Select>
-						)}
-					</FormGroup>
-
-					<ButtonGroup>
-						<Button type='button' $variant='secondary' onClick={handleClose}>
-							Отмена
-						</Button>
-						<Button
-							type='submit'
-							$variant='primary'
-							disabled={isCreating || templatesLoading}
+							style={{ color: 'black' }}
 						>
-							{isCreating ? 'Создание...' : 'Создать бота'}
-						</Button>
-					</ButtonGroup>
-				</Form>
-			</ModalContent>
-		</ModalOverlay>
+							<option style={{ color: 'black' }} value=''>
+								Выберите шаблон
+							</option>
+							{templates.map(template => (
+								<option
+									style={{ color: 'black' }}
+									key={template.id}
+									value={template.id}
+								>
+									{template.name} - {template.description}
+								</option>
+							))}
+						</Select>
+					)}
+				</FormGroup>
+
+				<ButtonGroup>
+					<Button type='button' $variant='secondary' onClick={handleClose}>
+						Отмена
+					</Button>
+					<Button
+						type='submit'
+						$variant='primary'
+						disabled={isCreating || templatesLoading}
+					>
+						{isCreating ? 'Создание...' : 'Создать бота'}
+					</Button>
+				</ButtonGroup>
+			</Form>
+		</Modal>
 	)
 }

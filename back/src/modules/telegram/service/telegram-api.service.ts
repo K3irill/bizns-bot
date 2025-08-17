@@ -7,17 +7,26 @@ export class TelegramAPIService {
 	// Проверить валидность токена бота
 	async validateToken(token: string): Promise<boolean> {
 		try {
-			// Расшифровываем токен если он зашифрован
-			const decryptedToken = EncryptionService.isEncrypted(token)
+			// Use raw token for validation (Telegram API needs raw token)
+			const rawToken = EncryptionService.isEncrypted(token)
 				? EncryptionService.decrypt(token)
 				: token
 
-			const response = await axios.get(`${this.baseUrl}${decryptedToken}/getMe`)
+			if (!this.isValidTokenFormat(rawToken)) {
+				console.error('Invalid token format')
+				return false
+			}
+
+			const response = await axios.get(`${this.baseUrl}${rawToken}/getMe`)
 			return response.status === 200 && response.data.ok
 		} catch (error) {
-			console.error('Ошибка валидации токена:', error)
+			console.error('Token validation error:', error)
 			return false
 		}
+	}
+	private isValidTokenFormat(token: string): boolean {
+		// Basic validation for Telegram bot token format
+		return /^\d+:[a-zA-Z0-9_-]+$/.test(token)
 	}
 
 	// Установить webhook для бота

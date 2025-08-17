@@ -1,32 +1,36 @@
+// src/core/utils/encryption.ts
 import crypto from 'crypto'
 
-const ENCRYPTION_KEY =
-	process.env.ENCRYPTION_KEY || 'your-32-character-secret-key-here'
-const ALGORITHM = 'aes-256-cbc'
-
 export class EncryptionService {
-	// Шифровать токен
+	private static readonly ALGORITHM = 'aes-256-cbc'
+	private static readonly KEY = crypto.scryptSync(
+		process.env.ENCRYPTION_KEY || 'default-secret',
+		'salt',
+		32
+	)
+	private static readonly IV = crypto.randomBytes(16)
+	private static readonly ENCRYPTED_PREFIX = 'enc:'
+
+	static isEncrypted(data: string): boolean {
+		return data.startsWith(this.ENCRYPTED_PREFIX)
+	}
+
 	static encrypt(text: string): string {
-		const iv = crypto.randomBytes(16)
-		const cipher = crypto.createCipher(ALGORITHM, ENCRYPTION_KEY)
+		const cipher = crypto.createCipheriv(this.ALGORITHM, this.KEY, this.IV)
 		let encrypted = cipher.update(text, 'utf8', 'hex')
 		encrypted += cipher.final('hex')
-		return iv.toString('hex') + ':' + encrypted
+		return `${this.ENCRYPTED_PREFIX}${encrypted}`
 	}
 
-	// Расшифровать токен
-	static decrypt(encryptedText: string): string {
-		const textParts = encryptedText.split(':')
-		const iv = Buffer.from(textParts.shift()!, 'hex')
-		const encryptedData = textParts.join(':')
-		const decipher = crypto.createDecipher(ALGORITHM, ENCRYPTION_KEY)
-		let decrypted = decipher.update(encryptedData, 'hex', 'utf8')
+	static decrypt(data: string): string {
+		if (!this.isEncrypted(data)) {
+			return data // Return as-is if not encrypted
+		}
+
+		const encryptedText = data.slice(this.ENCRYPTED_PREFIX.length)
+		const decipher = crypto.createDecipheriv(this.ALGORITHM, this.KEY, this.IV)
+		let decrypted = decipher.update(encryptedText, 'hex', 'utf8')
 		decrypted += decipher.final('utf8')
 		return decrypted
-	}
-
-	// Проверить, зашифрован ли текст
-	static isEncrypted(text: string): boolean {
-		return text.includes(':') && text.length > 32
 	}
 }
