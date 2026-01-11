@@ -12,7 +12,7 @@ import {
 export const botInstanceApi = createApi({
 	reducerPath: 'botInstanceApi',
 	baseQuery: axiosBaseQuery(),
-	tagTypes: ['BotInstance', 'BotStatus', 'BotLogs'],
+	tagTypes: ['BotInstance', 'BotStatus', 'BotLogs', 'BotList'],
 	endpoints: builder => ({
 		// Запустить бота
 		startBot: builder.mutation<IBotInstance, string>({
@@ -24,7 +24,22 @@ export const botInstanceApi = createApi({
 			invalidatesTags: (result, error, botId) => [
 				{ type: 'BotInstance', id: botId },
 				{ type: 'BotStatus', id: botId },
+				'BotList', // Инвалидируем весь список ботов
 			],
+			async onQueryStarted(botId, { dispatch, queryFulfilled }) {
+				// Оптимистичное обновление
+				const patchResult = dispatch(
+					botInstanceApi.util.updateQueryData('getBotStatus', botId, draft => {
+						Object.assign(draft, { isRunning: true })
+					})
+				)
+
+				try {
+					await queryFulfilled
+				} catch {
+					patchResult.undo()
+				}
+			},
 		}),
 
 		// Остановить бота
@@ -37,7 +52,20 @@ export const botInstanceApi = createApi({
 			invalidatesTags: (result, error, botId) => [
 				{ type: 'BotInstance', id: botId },
 				{ type: 'BotStatus', id: botId },
+				'BotList',
 			],
+			async onQueryStarted(botId, { dispatch, queryFulfilled }) {
+				const patchResult = dispatch(
+					botInstanceApi.util.updateQueryData('getBotStatus', botId, draft => {
+						Object.assign(draft, { isRunning: false })
+					})
+				)
+				try {
+					await queryFulfilled
+				} catch {
+					patchResult.undo()
+				}
+			},
 		}),
 
 		// Перезапустить бота
@@ -50,6 +78,7 @@ export const botInstanceApi = createApi({
 			invalidatesTags: (result, error, botId) => [
 				{ type: 'BotInstance', id: botId },
 				{ type: 'BotStatus', id: botId },
+				'BotList',
 			],
 		}),
 
@@ -63,6 +92,10 @@ export const botInstanceApi = createApi({
 			providesTags: (result, error, botId) => [
 				{ type: 'BotStatus', id: botId },
 			],
+			// Автоматический рефетч при фокусе окна
+			refetchOnFocus: true,
+			// Автоматический рефетч при восстановлении соединения
+			refetchOnReconnect: true,
 		}),
 
 		// Получить логи бота
@@ -79,6 +112,30 @@ export const botInstanceApi = createApi({
 			providesTags: (result, error, { botId }) => [
 				{ type: 'BotLogs', id: botId },
 			],
+			// Позволяет последовательно загружать логи
+			serializeQueryArgs: ({ queryArgs }) => {
+				return queryArgs.botId // Сериализуем только botId для кэширования
+			},
+			merge: (currentCache, newItems, { arg }) => {
+				if (arg.offset && arg.offset > 0) {
+					// Объединяем логи при пагинации
+					currentCache.logs.push(...newItems.logs)
+					return currentCache
+				}
+				return newItems
+			},
+			forceRefetch: ({ currentArg, previousArg }) => {
+				return currentArg?.offset !== previousArg?.offset
+			},
+		}),
+
+		// Получить все активные боты (новый эндпоинт)
+		getActiveBots: builder.query<IBotInstance[], void>({
+			query: () => ({
+				url: '/bot-instance/active',
+				method: 'GET',
+			}),
+			providesTags: ['BotList'],
 		}),
 	}),
 })
@@ -89,4 +146,5 @@ export const {
 	useRestartBotMutation,
 	useGetBotStatusQuery,
 	useGetBotLogsQuery,
+	useGetActiveBotsQuery,
 } = botInstanceApi

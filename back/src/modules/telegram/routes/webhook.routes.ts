@@ -1,9 +1,9 @@
 import { Router } from 'express'
 import { WebhookController } from '../controller/webhook.controller'
-import { WebhookService } from '../service/webhook.service'
+import { webhookService } from '../service/webhook.singleton'
 
 const router = Router()
-const webhookService = new WebhookService()
+
 const webhookController = new WebhookController(webhookService)
 
 // Обработка webhook для всех ботов

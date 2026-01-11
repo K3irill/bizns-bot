@@ -5,7 +5,7 @@ interface StatusBadgeProps {
 }
 
 interface ActionButtonProps {
-	$variant: 'primary' | 'secondary' | 'danger'
+	$variant: 'primary' | 'secondary' | 'danger' | 'yellow' | 'purple'
 }
 
 export const BotsContainer = styled.div`
@@ -211,6 +211,24 @@ export const ActionButton = styled.button<ActionButtonProps>`
 						background: #e53e3e;
 					}
 				`
+			case 'yellow':
+				return `
+            background: #f09c3c;
+            color: white;
+            &:hover {
+              background: #e5cf3e;
+            }
+          `
+
+			case 'purple':
+				return `
+              background: #8a3cf0;
+              color: white;
+              &:hover {
+                background: #7b06d6;
+              }
+            `
+
 			default:
 				return `
 					background: #e2e8f0;

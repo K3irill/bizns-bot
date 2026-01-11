@@ -2,6 +2,8 @@ import { PrismaClient } from '@prisma/client'
 import { TelegramAPIService } from '../../telegram/service/telegram-api.service'
 import { WebhookService } from '../../telegram/service/webhook.service'
 import { EventEmitter } from 'events'
+import { app } from '../../../app'
+import { webhookService } from '../../telegram/service/webhook.singleton'
 
 interface BotInstance {
 	id: string
@@ -22,7 +24,7 @@ export class BotInstanceService extends EventEmitter {
 		super()
 		this.prisma = new PrismaClient()
 		this.telegramAPI = new TelegramAPIService()
-		this.webhookService = new WebhookService()
+		this.webhookService = webhookService
 	}
 
 	// Запустить бота
@@ -68,8 +70,9 @@ export class BotInstanceService extends EventEmitter {
 
 		// Устанавливаем webhook
 		try {
-			const webhookUrl = `${process.env.BASE_URL}/api/webhook/${botId}`
-			await this.telegramAPI.setWebhook(bot.token, webhookUrl)
+			const webhookUrl = `${
+				process.env.BASE_URL || 'http://localhost:4444'
+			}/api/webhook/${botId}`
 
 			// Обновляем статус в БД
 			await this.prisma.bot.update({
@@ -80,9 +83,16 @@ export class BotInstanceService extends EventEmitter {
 					lastActivity: new Date(),
 				},
 			})
-
+			console.log({ '🛑🛑🛑🛑🛑': app })
 			// Регистрируем обработчик webhook для этого бота
-			this.webhookService.registerBot(botId, bot.token, bot.config)
+			// Сначала регистрируем бота и endpoint
+			this.webhookService.registerBot(botId, bot.token, bot.config, app)
+
+			// Теперь ждем следующего тика Node.js, чтобы Express успел зарегистрировать маршрут
+			await new Promise(resolve => setImmediate(resolve))
+
+			// Только теперь вызываем setWebhook
+			await this.telegramAPI.setWebhook(bot.token, webhookUrl)
 
 			this.emit('botStarted', { botId, instance })
 
@@ -219,6 +229,130 @@ export class BotInstanceService extends EventEmitter {
 			} catch (error) {
 				console.error(`Ошибка при запуске бота ${bot.name} (${bot.id}):`, error)
 			}
+		}
+	}
+
+	// Получить полную конфигурацию
+	async getFullConfig(botId: string) {
+		const bot = await this.prisma.bot.findUnique({
+			where: { id: botId },
+			include: {
+				template: true,
+				messages: true,
+				buttons: true,
+				products: true,
+			},
+		})
+
+		if (!bot) throw new Error('Bot not found')
+
+		return {
+			settings: bot.config?.settings || {},
+			messages: bot.messages.reduce((acc, msg) => {
+				acc[msg.type] = msg.content
+				return acc
+			}, {}),
+			buttons: bot.buttons,
+			products: bot.products,
+			templateConfig: bot.template.config,
+		}
+	}
+
+	// Обновить раздел конфигурации
+	async updateConfigSection(botId: string, section: string, data: any) {
+		const validSections = ['settings', 'messages']
+		if (!validSections.includes(section)) {
+			throw new Error('Invalid config section')
+		}
+
+		if (section === 'messages') {
+			return this.updateMessages(botId, data)
+		}
+
+		// Для settings обновляем config
+		const bot = await this.prisma.bot.findUnique({ where: { id: botId } })
+		const currentConfig = bot?.config || {}
+
+		return this.prisma.bot.update({
+			where: { id: botId },
+			data: {
+				config: {
+					...currentConfig,
+					settings: {
+						...currentConfig.settings,
+						...data,
+					},
+				},
+			},
+		})
+	}
+
+	// Обновить сообщения
+	private async updateMessages(
+		botId: string,
+		messages: Record<string, string>
+	) {
+		const updates = Object.entries(messages).map(([type, content]) => {
+			return this.prisma.message.upsert({
+				where: { botId_type: { botId, type } },
+				update: { content },
+				create: {
+					botId,
+					type,
+					content: content as string,
+				},
+			})
+		})
+
+		await Promise.all(updates)
+		return { success: true }
+	}
+
+	// Управление кнопками
+	async manageButtons(botId: string, action: string, buttonData: any) {
+		switch (action) {
+			case 'create':
+				return this.prisma.button.create({
+					data: {
+						botId,
+						...buttonData,
+					},
+				})
+			case 'update':
+				return this.prisma.button.update({
+					where: { id: buttonData.id },
+					data: buttonData,
+				})
+			case 'delete':
+				return this.prisma.button.delete({
+					where: { id: buttonData.id },
+				})
+			default:
+				throw new Error('Invalid action')
+		}
+	}
+
+	// Управление товарами
+	async manageProducts(botId: string, action: string, productData: any) {
+		switch (action) {
+			case 'create':
+				return this.prisma.product.create({
+					data: {
+						botId,
+						...productData,
+					},
+				})
+			case 'update':
+				return this.prisma.product.update({
+					where: { id: productData.id },
+					data: productData,
+				})
+			case 'delete':
+				return this.prisma.product.delete({
+					where: { id: productData.id },
+				})
+			default:
+				throw new Error('Invalid action')
 		}
 	}
 }

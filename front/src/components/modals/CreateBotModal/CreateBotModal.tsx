@@ -70,7 +70,7 @@ export const CreateBotModal: React.FC = () => {
 			name: '',
 			templateId: '',
 			config: {},
-			userId: '',
+			userId: String(user?.telegramId),
 		})
 	}
 

@@ -1,4 +1,5 @@
-// src/core/utils/encryption.ts
+// encryption.ts
+
 import crypto from 'crypto'
 
 export class EncryptionService {
@@ -8,7 +9,6 @@ export class EncryptionService {
 		'salt',
 		32
 	)
-	private static readonly IV = crypto.randomBytes(16)
 	private static readonly ENCRYPTED_PREFIX = 'enc:'
 
 	static isEncrypted(data: string): boolean {
@@ -16,20 +16,27 @@ export class EncryptionService {
 	}
 
 	static encrypt(text: string): string {
-		const cipher = crypto.createCipheriv(this.ALGORITHM, this.KEY, this.IV)
+		const iv = crypto.randomBytes(16) // каждый раз новый IV
+		const cipher = crypto.createCipheriv(this.ALGORITHM, this.KEY, iv)
+
 		let encrypted = cipher.update(text, 'utf8', 'hex')
 		encrypted += cipher.final('hex')
-		return `${this.ENCRYPTED_PREFIX}${encrypted}`
+
+		// склеиваем IV + зашифрованный текст (оба в hex)
+		const result = iv.toString('hex') + ':' + encrypted
+		return `${this.ENCRYPTED_PREFIX}${result}`
 	}
 
 	static decrypt(data: string): string {
-		if (!this.isEncrypted(data)) {
-			return data // Return as-is if not encrypted
-		}
+		if (!this.isEncrypted(data)) return data
 
 		const encryptedText = data.slice(this.ENCRYPTED_PREFIX.length)
-		const decipher = crypto.createDecipheriv(this.ALGORITHM, this.KEY, this.IV)
-		let decrypted = decipher.update(encryptedText, 'hex', 'utf8')
+		const [ivHex, encrypted] = encryptedText.split(':')
+		const iv = Buffer.from(ivHex, 'hex')
+
+		const decipher = crypto.createDecipheriv(this.ALGORITHM, this.KEY, iv)
+
+		let decrypted = decipher.update(encrypted, 'hex', 'utf8')
 		decrypted += decipher.final('utf8')
 		return decrypted
 	}

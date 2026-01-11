@@ -151,4 +151,74 @@ export class BotInstanceController {
 			})
 		}
 	}
+
+	async getFullConfig(req: Request, res: Response) {
+		try {
+			const botId = req.params.id
+			const config = await this.botInstanceService.getFullConfig(botId)
+			res.json(config)
+		} catch (error: any) {
+			res.status(400).json({
+				success: false,
+				message: error.message,
+			})
+		}
+	}
+
+	// Обновить часть конфигурации
+	async updateConfigSection(req: Request, res: Response) {
+		try {
+			const botId = req.params.id
+			const { section, data } = req.body
+			const updated = await this.botInstanceService.updateConfigSection(
+				botId,
+				section,
+				data
+			)
+			res.json(updated)
+		} catch (error: any) {
+			res.status(400).json({
+				success: false,
+				message: error.message,
+			})
+		}
+	}
+
+	// Управление кнопками
+	async manageButtons(req: Request, res: Response) {
+		try {
+			const botId = req.params.id
+			const { action, buttonData } = req.body
+			const result = await this.botInstanceService.manageButtons(
+				botId,
+				action,
+				buttonData
+			)
+			res.json(result)
+		} catch (error: any) {
+			res.status(400).json({
+				success: false,
+				message: error.message,
+			})
+		}
+	}
+
+	// Управление товарами/услугами
+	async manageProducts(req: Request, res: Response) {
+		try {
+			const botId = req.params.id
+			const { action, productData } = req.body
+			const result = await this.botInstanceService.manageProducts(
+				botId,
+				action,
+				productData
+			)
+			res.json(result)
+		} catch (error: any) {
+			res.status(400).json({
+				success: false,
+				message: error.message,
+			})
+		}
+	}
 }

@@ -12,7 +12,7 @@ export class WebhookController {
 	async handleWebhook(req: Request, res: Response) {
 		try {
 			const update = req.body
-
+			console.log({ '❗❗❗❗❗❗❗': update })
 			// Извлекаем токен из заголовков или тела запроса
 			const token =
 				(req.headers['x-telegram-bot-api-secret-token'] as string) ||

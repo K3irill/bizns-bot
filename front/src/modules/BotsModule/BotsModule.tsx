@@ -33,6 +33,10 @@ import {
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { useRouter } from 'next/navigation'
+import {
+	useStartBotMutation,
+	useStopBotMutation,
+} from '@/store/services/botInstance/botInstance.service'
 
 const BotsModule: React.FC = ({ templateId }) => {
 	const dispatch = useAppDispatch()
@@ -43,6 +47,10 @@ const BotsModule: React.FC = ({ templateId }) => {
 	const searchQuery = useAppSelector(state => state.app.searchQuery)
 	const selectedBotId = useAppSelector(state => state.app.selectedBotId)
 
+	const [startBot, { data: startData, isLoading: isStarting }] =
+		useStartBotMutation()
+	const [stopBot, { data: stopData, isLoading: isStopping }] =
+		useStopBotMutation()
 	// Получаем ботов через RTK Query
 	const {
 		data: bots = [],
@@ -93,6 +101,26 @@ const BotsModule: React.FC = ({ templateId }) => {
 				},
 			})
 		)
+	}
+
+	const handleStartBot = async (botId: string) => {
+		try {
+			await startBot(botId).unwrap()
+			showSuccess('Бот успешно запущен')
+		} catch (err) {
+			showError('Ошибка при запуске бота')
+			console.error(err)
+		}
+	}
+
+	const handleStopBot = async (botId: string) => {
+		try {
+			await stopBot(botId).unwrap()
+			showSuccess('Бот остановлен')
+		} catch (err) {
+			showError('Ошибка при остановке бота')
+			console.error(err)
+		}
 	}
 
 	const handleDeleteBot = (botName: string, botId: string) => {
@@ -218,10 +246,26 @@ const BotsModule: React.FC = ({ templateId }) => {
 									</ActionButton>
 									{!bot.isActive && (
 										<ActionButton
-											$variant='secondary'
+											$variant='purple'
 											onClick={() => handleConnectBot(bot.name, bot.id)}
 										>
 											Подключить
+										</ActionButton>
+									)}
+									{bot.isActive && !bot.isRunning && (
+										<ActionButton
+											$variant='secondary'
+											onClick={() => handleStartBot(bot.id)}
+										>
+											Запустить
+										</ActionButton>
+									)}
+									{bot.isActive && bot.isRunning && (
+										<ActionButton
+											$variant='yellow'
+											onClick={() => handleStopBot(bot.id)}
+										>
+											Остановить
 										</ActionButton>
 									)}
 									<ActionButton

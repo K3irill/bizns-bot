@@ -25,25 +25,107 @@ export class BotService {
 	}
 
 	async createBot(botData: BotDto) {
-		// 1. Находим пользователя по telegramId
-		const user = await this.prisma.user.findUnique({
-			where: { telegramId: botData.userId },
-		})
+		// 1. Находим пользователя и шаблон в одной транзакции
+		const [user, template] = await Promise.all([
+			this.prisma.user.findUnique({
+				where: { telegramId: botData.userId },
+			}),
+			this.prisma.template.findUnique({
+				where: { id: botData.templateId },
+			}),
+		])
 
 		if (!user) {
 			throw new Error('Пользователь с таким telegramId не найден')
 		}
 
-		// 2. Создаем бота с привязкой к пользователю
-		return await this.prisma.bot.create({
-			data: {
-				name: botData.name,
-				templateId: botData.templateId,
-				userId: user.id,
-				userTelegramId: botData.userId,
-				config: botData.config || {},
-				isActive: false,
-			},
+		if (!template) {
+			throw new Error('Шаблон не найден')
+		}
+
+		// 2. Создаем бота и все связанные данные в одной транзакции
+		return await this.prisma.$transaction(async prisma => {
+			// Базовый конфиг с мержем дефолтных значений
+			const defaultConfig = {
+				...(template.config || {}),
+				botName: botData.name,
+				createdAt: new Date().toISOString(),
+			}
+
+			// Создаем бота
+			const bot = await prisma.bot.create({
+				data: {
+					name: botData.name,
+					templateId: template.id,
+					userId: user.id,
+					userTelegramId: user.telegramId,
+					config: defaultConfig,
+					isActive: false, // По умолчанию неактивен до подключения токена
+				},
+			})
+
+			// 3. Копируем дефолтные сущности из шаблона
+			const creationPromises = []
+
+			// Кнопки
+			if (template.config?.buttons) {
+				creationPromises.push(
+					prisma.button.createMany({
+						data: template.config.buttons.map((btn, index) => ({
+							botId: bot.id,
+							text: btn.text,
+							action: btn.action,
+							type: btn.type || 'inline',
+							order: btn.order ?? index,
+							isActive: btn.isActive ?? true,
+						})),
+						skipDuplicates: true,
+					})
+				)
+			}
+
+			// Продукты
+			if (template.config?.products) {
+				creationPromises.push(
+					prisma.product.createMany({
+						data: template.config.products.map(prod => ({
+							botId: bot.id,
+							name: prod.name,
+							description: prod.description || '',
+							price: prod.price || 0,
+							imageUrl: prod.imageUrl || '',
+							category: prod.category || null,
+							stock: prod.stock ?? null,
+							isActive: prod.isActive ?? true,
+						})),
+						skipDuplicates: true,
+					})
+				)
+			}
+
+			// Сообщения
+			if (template.config?.messages) {
+				creationPromises.push(
+					prisma.message.createMany({
+						data: Object.entries(template.config.messages).map(
+							([type, content]) => ({
+								botId: bot.id,
+								type,
+								content: content as string,
+								language: 'ru', // или из конфига шаблона
+							})
+						),
+						skipDuplicates: true,
+					})
+				)
+			}
+
+			await Promise.all(creationPromises)
+
+			return {
+				...bot,
+				message: `Бот "${bot.name}" успешно создан. Теперь подключите токен от BotFather.`,
+			}
 		})
 	}
 
@@ -158,6 +240,25 @@ export class BotService {
 		// Удаляем webhook если бот активен
 		if (bot.isActive && bot.token) {
 			try {
+				await this.prisma.$transaction([
+					this.prisma.botWebhook.deleteMany({ where: { botId: id } }),
+					this.prisma.botStats.deleteMany({ where: { botId: id } }),
+					this.prisma.button.deleteMany({ where: { botId: id } }),
+					this.prisma.orderItem.deleteMany({
+						where: {
+							order: {
+								botId: id,
+							},
+						},
+					}),
+					this.prisma.order.deleteMany({ where: { botId: id } }),
+					this.prisma.product.deleteMany({ where: { botId: id } }),
+					this.prisma.message.deleteMany({ where: { botId: id } }),
+
+					// Теперь можно удалить самого бота
+					this.prisma.bot.delete({ where: { id } }),
+				])
+
 				await this.telegramAPI.deleteWebhook(bot.token)
 			} catch (error) {
 				console.error('Ошибка при удалении webhook:', error)

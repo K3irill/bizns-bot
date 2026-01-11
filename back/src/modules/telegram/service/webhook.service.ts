@@ -1,6 +1,8 @@
 import { PrismaClient } from '@prisma/client'
 import { TelegramAPIService } from './telegram-api.service'
-
+import { Telegraf } from 'telegraf'
+import { EncryptionService } from '../../../core/utils/encryption'
+import { TelegramBotHandler } from '../../bot-instance/handler/TelegramBotHandler '
 interface TelegramUpdate {
 	update_id: number
 	message?: TelegramMessage
@@ -49,7 +51,7 @@ interface TelegramPhoto {
 export class WebhookService {
 	private prisma: PrismaClient
 	private telegramAPI: TelegramAPIService
-	private registeredBots: Map<string, any> = new Map()
+	private registeredBots: Map<string, TelegramBotHandler> = new Map()
 
 	constructor() {
 		this.prisma = new PrismaClient()
@@ -57,9 +59,84 @@ export class WebhookService {
 	}
 
 	// Регистрировать бота для обработки webhook
-	registerBot(botId: string, token: string, config: any): void {
-		this.registeredBots.set(botId, { token, config })
-		console.log(`Бот ${botId} зарегистрирован для обработки webhook`)
+
+	registerBot(
+		botId: string,
+		token: string,
+		config: any,
+		expressApp: any
+	): void {
+		const decryptedToken = EncryptionService.isEncrypted(token)
+			? EncryptionService.decrypt(token)
+			: token
+
+		const bot = new Telegraf(decryptedToken)
+
+		// Команда /start — приветствие + inline-кнопки из конфигурации
+		bot.start(async ctx => {
+			const greeting = config.messages?.greeting || 'Здравствуйте!'
+			await ctx.reply(greeting, {
+				reply_markup: {
+					inline_keyboard: this.buildInlineKeyboard(config.buttons || []),
+				},
+			})
+		})
+
+		// Обработка текста
+		bot.on('text', async ctx => {
+			const text = ctx.message?.text?.toLowerCase() || ''
+			if (text.includes('корзина')) {
+				return ctx.reply(config.messages?.cart_empty || 'Корзина пуста')
+			}
+			return ctx.reply('Нажмите кнопку ниже для действий', {
+				reply_markup: {
+					inline_keyboard: this.buildInlineKeyboard(config.buttons || []),
+				},
+			})
+		})
+
+		// Обработка callback_query
+		bot.on('callback_query', async ctx => {
+			const action = ctx.callbackQuery?.data
+			await ctx.answerCbQuery()
+
+			switch (action) {
+				case 'show_catalog':
+					return ctx.reply('Каталог товаров (в разработке)…')
+				case 'show_cart':
+					return ctx.reply(config.messages?.cart_empty || 'Корзина пуста')
+				default:
+					return ctx.reply('Неизвестное действие')
+			}
+		})
+
+		// Регистрируем webhook обработчик вручную через Express
+		const webhookPath = `/api/webhook/${botId}`
+		expressApp.post(webhookPath, async (req, res) => {
+			try {
+				await bot.handleUpdate(req.body)
+				res.sendStatus(200)
+			} catch (error) {
+				console.error(`Ошибка обработки webhook для бота ${botId}:`, error)
+				res.sendStatus(500)
+			}
+		})
+
+		// Сохраняем бота в мапу
+		const handler = new TelegramBotHandler(botId, token, config)
+		this.registeredBots.set(botId, handler)
+		const botData = this.registeredBots.get(botId)
+		console.log({ '😎😎😎😎botData': botData })
+		console.log(
+			`Бот ${botId} успешно зарегистрирован для webhook на ${webhookPath}`
+		)
+	}
+
+	// Помощник для создания inline клавиатуры
+	private buildInlineKeyboard(
+		buttons: any[]
+	): { text: string; callback_data: string }[][] {
+		return buttons.map(btn => [{ text: btn.text, callback_data: btn.action }])
 	}
 
 	// Отменить регистрацию бота
@@ -69,7 +146,7 @@ export class WebhookService {
 	}
 
 	// Обработать сообщение для конкретного бота
-	async handleMessage(botId: string, message: any): Promise<void> {
+	async handleMessage(botId: string, telegramMessage: any): Promise<void> {
 		const botData = this.registeredBots.get(botId)
 		if (!botData) {
 			console.log(`Бот ${botId} не зарегистрирован`)
@@ -92,11 +169,12 @@ export class WebhookService {
 		}
 
 		// Обрабатываем сообщение
-		await this.handleMessageInternal(message, bot)
+		await this.handleMessageInternal(telegramMessage.message, bot)
 	}
 
 	// Обработать входящее обновление от Telegram
 	async handleUpdate(update: TelegramUpdate, botToken: string): Promise<void> {
+		console.log({ '❗❗❗❗❗❗❗': update })
 		try {
 			// Находим бота по токену
 			const bot = await this.prisma.bot.findUnique({
@@ -132,6 +210,12 @@ export class WebhookService {
 		message: TelegramMessage,
 		bot: any
 	): Promise<void> {
+		console.log({ '🪧👈message': message, bot })
+		if (!message || !message.from || !message.from.id) {
+			console.warn('Некорректное сообщение, пропускаем...')
+			return
+		}
+
 		const chatId = message.chat.id.toString()
 		const text = message.text || ''
 
@@ -189,8 +273,11 @@ export class WebhookService {
 		bot: any
 	): Promise<void> {
 		const template = bot.template
-
-		switch (template.category) {
+		console.log({
+			'bot-------------------------------------------------------------------------------------------------------':
+				bot,
+		})
+		switch (template.categoryId) {
 			case 'shop':
 				await this.handleShopMessage(text, chatId, bot)
 				break

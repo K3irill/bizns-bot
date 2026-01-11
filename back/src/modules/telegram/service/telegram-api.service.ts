@@ -4,6 +4,22 @@ import { EncryptionService } from '../../../core/utils/encryption'
 export class TelegramAPIService {
 	private baseUrl = 'https://api.telegram.org/bot'
 
+	private async handleButtonAction(bot: any, button: any, ctx: any) {
+		switch (button.action) {
+			case 'show_products':
+				const products = bot.products
+				if (products.length > 0) {
+					const message = products
+						.map(p => `${p.name} - ${p.price} ₽`)
+						.join('\n')
+					ctx.reply(message)
+				} else {
+					ctx.reply('Товары не найдены')
+				}
+				break
+			// Другие действия...
+		}
+	}
 	// Проверить валидность токена бота
 	async validateToken(token: string): Promise<boolean> {
 		try {
